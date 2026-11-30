@@ -11,6 +11,12 @@ struct ResourceUsage {
     }
 }
 
+/// How hard macOS is working to find free memory, as shown in Activity Monitor's pressure graph.
+/// A better signal than "Memory Used", which stays high even when the Mac has memory to spare.
+enum MemoryPressure: Int {
+    case normal = 1, warning = 2, critical = 4
+}
+
 /// Reads system-wide CPU, memory and disk usage from the kernel.
 final class SystemStats {
     private struct CPUTicks {
@@ -46,6 +52,21 @@ final class SystemStats {
         let appPages = Int64(stats.internal_page_count) - Int64(stats.purgeable_count)
         let usedPages = appPages + Int64(stats.wire_count) + Int64(stats.compressor_page_count)
         return ResourceUsage(usedBytes: usedPages * Int64(vm_kernel_page_size), totalBytes: total)
+    }
+
+    func memoryPressure() -> MemoryPressure {
+        var level: Int32 = 0
+        var size = MemoryLayout<Int32>.size
+        guard sysctlbyname("kern.memorystatus_vm_pressure_level", &level, &size, nil, 0) == 0 else { return .normal }
+        return MemoryPressure(rawValue: Int(level)) ?? .normal
+    }
+
+    /// Memory macOS moved to disk because RAM ran short.
+    func swapUsage() -> ResourceUsage {
+        var swap = xsw_usage()
+        var size = MemoryLayout<xsw_usage>.size
+        guard sysctlbyname("vm.swapusage", &swap, &size, nil, 0) == 0 else { return ResourceUsage(usedBytes: 0, totalBytes: 0) }
+        return ResourceUsage(usedBytes: Int64(swap.xsu_used), totalBytes: Int64(swap.xsu_total))
     }
 
     /// Startup volume usage. Purgeable space counts as free, matching Finder.

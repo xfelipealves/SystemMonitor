@@ -36,8 +36,25 @@ enum L10n {
         "RAM \(memoryUsed) / \(memoryTotal)   ·   \(text("Disk", "Disco")) \(diskUsed) / \(diskTotal)"
     }
 
+    static func pressureSummary(_ pressure: MemoryPressure, swapUsed: String) -> String {
+        let level = switch pressure {
+        case .normal: text("Normal", "Normal")
+        case .warning: text("High", "Alta")
+        case .critical: text("Critical", "Crítica")
+        }
+        return text("Memory pressure: \(level)   ·   Swap \(swapUsed)", "Pressão de memória: \(level)   ·   Swap \(swapUsed)")
+    }
+
+    /// Tooltip of the menu bar item, naming each unlabeled indicator.
+    static func statusTooltip(cpu: String, memory: String, disk: String) -> String {
+        text("CPU \(cpu)   ·   Memory \(memory)   ·   Disk \(disk)", "CPU \(cpu)   ·   Memória \(memory)   ·   Disco \(disk)")
+    }
+
     static var topMemoryHeader: String { text("Top memory — click to quit", "Mais usam memória — clique para encerrar") }
-    static var topCPUHeader: String { text("Top CPU", "Mais usam CPU") }
+    static var topCPUHeader: String { text("Top CPU — % of one core", "Mais usam CPU — % de um núcleo") }
+    static var storageSettings: String { text("Storage Settings…", "Ajustes de Armazenamento…") }
+    static var refreshMenu: String { text("Refresh Every", "Atualizar a Cada") }
+    static func seconds(_ count: Int) -> String { text("\(count) s", "\(count) s") }
     static var launchAtLogin: String { text("Open at Login", "Abrir ao iniciar o Mac") }
     static var languageMenu: String { text("Language", "Idioma") }
     static var quit: String { text("Quit", "Sair") }
@@ -45,6 +62,10 @@ enum L10n {
 
     static func quitTooltip(processCount: Int) -> String {
         text("Click to quit (\(processCount) process(es))", "Clique para encerrar (\(processCount) processo(s))")
+    }
+
+    static func launchedBy(_ apps: [String]) -> String {
+        text("Started from: \(apps.joined(separator: ", "))", "Iniciado por: \(apps.joined(separator: ", "))")
     }
 
     static var protectedTooltip: String { text("System process — can't be quit", "Processo do sistema — não pode ser encerrado") }

@@ -1,5 +1,19 @@
 import AppKit
 
+/// One indicator in the menu bar: a symbol, a percentage and its alert color.
+struct StatusMetric {
+    let symbol: String
+    let percent: Double
+    let color: NSColor?
+
+    /// Colored by the percentage itself, unless another signal (like memory pressure) decides the color.
+    init(symbol: String, percent: Double, color: NSColor?? = nil) {
+        self.symbol = symbol
+        self.percent = percent
+        self.color = color ?? Formatting.alertColor(for: percent)
+    }
+}
+
 /// Text and colors shown in the menu bar and in the menu.
 enum Formatting {
     static let warningThreshold = 75.0
@@ -29,16 +43,25 @@ enum Formatting {
         return nil
     }
 
+    /// Memory is colored by pressure, not by how full it is: macOS keeps RAM full on purpose.
+    static func alertColor(for pressure: MemoryPressure) -> NSColor? {
+        switch pressure {
+        case .normal: nil
+        case .warning: .systemYellow
+        case .critical: .systemRed
+        }
+    }
+
     // MARK: - Attributed titles
 
     /// "[icon] 42%   [icon] 81%   [icon] 90%" for the menu bar item.
-    static func statusTitle(_ metrics: [(symbol: String, percent: Double)]) -> NSAttributedString {
+    static func statusTitle(_ metrics: [StatusMetric]) -> NSAttributedString {
         let font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium)
         let symbolConfig = NSImage.SymbolConfiguration(pointSize: 12, weight: .medium)
         let title = NSMutableAttributedString()
 
         for (index, metric) in metrics.enumerated() {
-            let color = alertColor(for: metric.percent)
+            let color = metric.color
             if let icon = symbol(metric.symbol, config: symbolConfig, color: color) {
                 let attachment = NSTextAttachment()
                 attachment.image = icon

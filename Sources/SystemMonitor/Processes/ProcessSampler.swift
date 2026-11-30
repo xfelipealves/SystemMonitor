@@ -12,6 +12,13 @@ struct ProcessGroup {
     /// Percent of one core, so it can exceed 100% like in Activity Monitor.
     var cpuPercent: Double = 0
     var canQuit = true
+    /// Apps that started a command-line group's processes, e.g. "Terminal" for `node`.
+    var launchedBy: Set<String> = []
+
+    /// "node · Terminal" when every process came from one app, so generic names say where they run.
+    var displayName: String {
+        launchedBy.count == 1 ? "\(name) · \(launchedBy.first!)" : name
+    }
 }
 
 /// Samples memory and CPU of every process the current user can read, grouped by app.
@@ -56,6 +63,9 @@ final class ProcessSampler {
             group.pids.append(pid)
             group.memoryBytes += usage.ri_phys_footprint
             group.cpuPercent += cpuPercent
+            if identity.kind == .commandLine, let app = ProcessIdentity.launchingApp(of: pid) {
+                group.launchedBy.insert(app)
+            }
             if LibProc.owner(of: pid) != currentUser || Self.protectedNames.contains(LibProc.name(of: pid)) {
                 group.canQuit = false
             }

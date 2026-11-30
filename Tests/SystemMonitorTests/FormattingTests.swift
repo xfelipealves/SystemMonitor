@@ -30,9 +30,23 @@ final class FormattingTests: XCTestCase {
     }
 
     func testStatusTitleShowsEveryMetric() {
-        let title = Formatting.statusTitle([("cpu", 5), ("memorychip", 81), ("internaldrive", 92)]).string
+        let title = Formatting.statusTitle([
+            StatusMetric(symbol: "cpu", percent: 5),
+            StatusMetric(symbol: "memorychip", percent: 81),
+            StatusMetric(symbol: "internaldrive", percent: 92),
+        ]).string
         XCTAssertTrue(title.contains(" 5%"))
         XCTAssertTrue(title.contains("81%"))
         XCTAssertTrue(title.contains("92%"))
+    }
+
+    func testMemoryIsColoredByPressureNotUsage() {
+        XCTAssertNil(Formatting.alertColor(for: MemoryPressure.normal))
+        XCTAssertEqual(Formatting.alertColor(for: MemoryPressure.warning), .systemYellow)
+        XCTAssertEqual(Formatting.alertColor(for: MemoryPressure.critical), .systemRed)
+
+        let fullButHealthy = StatusMetric(symbol: "memorychip", percent: 95, color: Formatting.alertColor(for: MemoryPressure.normal))
+        XCTAssertNil(fullButHealthy.color)
+        XCTAssertEqual(StatusMetric(symbol: "internaldrive", percent: 95).color, .systemRed)
     }
 }

@@ -41,9 +41,17 @@ struct ProcessIdentity: Equatable {
         return String(path[..<range.lowerBound]) + ".app"
     }
 
+    /// The app a command-line process was started from, e.g. "Terminal" for a `node` run in it.
+    static func launchingApp(of pid: pid_t) -> String? {
+        LibProc.responsiblePID(for: pid)
+            .map(LibProc.executablePath(of:))
+            .flatMap(appBundlePath(in:))
+            .map(appName)
+    }
+
     private static let systemPrefixes = ["/System/", "/usr/", "/sbin/", "/bin/", "/Library/Apple/"]
 
-    private static func appName(_ bundlePath: String) -> String {
+    static func appName(_ bundlePath: String) -> String {
         let name = FileManager.default.displayName(atPath: bundlePath)
         return name.hasSuffix(".app") ? String(name.dropLast(4)) : name
     }

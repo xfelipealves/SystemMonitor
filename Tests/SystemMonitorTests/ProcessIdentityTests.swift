@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 @testable import SystemMonitor
 
@@ -55,5 +56,14 @@ final class ProcessIdentityTests: XCTestCase {
     func testAppBundlePath() {
         XCTAssertEqual(ProcessIdentity.appBundlePath(in: "/Applications/Foo.app/Contents/MacOS/Foo"), "/Applications/Foo.app")
         XCTAssertNil(ProcessIdentity.appBundlePath(in: "/usr/bin/apparent"))
+    }
+
+    func testDisplayNameShowsSingleLaunchingApp() {
+        var group = ProcessGroup(key: "proc:node", name: "node", icon: NSImage())
+        XCTAssertEqual(group.displayName, "node")
+        group.launchedBy = ["Terminal"]
+        XCTAssertEqual(group.displayName, "node · Terminal")
+        group.launchedBy = ["Terminal", "Orca"]
+        XCTAssertEqual(group.displayName, "node")  // ambiguous, so the tooltip lists them instead
     }
 }
