@@ -3,6 +3,19 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-11-30
+
+### Added
+- **Memory pressure** and **swap used** in the menu.
+- **Storage Settings…** shortcut, for when the disk fills up.
+- **Refresh Every** menu: 1, 2 or 5 seconds.
+- Hovering the menu bar item names each indicator (CPU, Memory, Disk).
+- Command-line tools show the app they were started from, like `node · Terminal`.
+
+### Changed
+- The memory indicator turns yellow or red by memory pressure, like Activity Monitor, instead of by how full RAM is. A full RAM with normal pressure is healthy on macOS.
+- The CPU list says its scale: % of one core.
+
 ## [1.1.0] - 2026-10-06
 
 ### Added
@@ -26,5 +39,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Top 8 apps by memory and top 5 by CPU, with force quit.
 - Open at Login.
 
+[1.2.0]: https://github.com/xfelipealves/SystemMonitor/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/xfelipealves/SystemMonitor/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/xfelipealves/SystemMonitor/releases/tag/v1.0.0

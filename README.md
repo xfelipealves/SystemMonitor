@@ -27,10 +27,11 @@
 
 ## Features
 
-- **CPU, RAM and disk in the menu bar**, refreshed every 2 seconds.
-- **Alert colors:** a value turns yellow at 75% and red at 90%. Icons follow light and dark mode.
+- **CPU, RAM and disk in the menu bar**, refreshed every 2 seconds (or 1 or 5, under **Refresh Every**). Hover for a labeled summary.
+- **Alert colors:** CPU and disk turn yellow at 75% and red at 90%. Memory follows **memory pressure** instead, like Activity Monitor, because macOS keeps RAM full on purpose. Icons follow light and dark mode.
+- **Memory pressure and swap** shown in the menu, plus a shortcut to **Storage Settings** when the disk fills up.
 - **Top 8 apps by memory and top 5 by CPU**, with the same numbers as Activity Monitor.
-- **Grouped by app, with the app's icon.** Helper processes and web pages add up under the app that opened them. For example, all 20 Safari processes appear as one "Safari" line.
+- **Grouped by app, with the app's icon.** Helper processes and web pages add up under the app that opened them. For example, all 20 Safari processes appear as one "Safari" line. Command-line tools show the app they run in, like `node · Terminal`.
 - **Quit or Force Quit with one click.** Quit closes the app normally, like ⌘Q, so it can ask you to save. Force Quit ends it immediately.
 - **Open at Login**, toggled from the menu.
 - **English or Portuguese**, switched under **Language**.
