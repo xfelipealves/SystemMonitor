@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - A process that started since the last refresh shows its CPU right away instead of 0%.
 - **Quit** on a command-line group now reaches every process in it, even when one of them has a window.
 - When a program ignores **Quit**, as shells do, the app now says so and suggests **Force Quit**.
+- The installer does nothing if its download is cut short, and it checks that it can write to `/Applications` before it closes the running app.
 
 ### Changed
 - App names are looked up once instead of on every refresh. The process list takes about 4.5 ms instead of 18 ms, on an M2 with about 500 processes.

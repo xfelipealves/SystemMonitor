@@ -8,19 +8,30 @@
 set -eu
 
 URL="https://github.com/xfelipealves/SystemMonitor/releases/latest/download/SystemMonitor.zip"
-APP="/Applications/SystemMonitor.app"
+FOLDER="/Applications"
+APP="$FOLDER/SystemMonitor.app"
 
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+# Everything happens inside main, called on the last line, so a script that arrives incomplete does nothing.
+main() {
+    if [ ! -w "$FOLDER" ]; then
+        echo "This user can't write to $FOLDER. Run the installer from an administrator account." >&2
+        exit 1
+    fi
 
-echo "Downloading SystemMonitor..."
-curl -fsSL "$URL" -o "$tmp/SystemMonitor.zip"
-ditto -x -k "$tmp/SystemMonitor.zip" "$tmp"
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
 
-pkill -x SystemMonitor 2>/dev/null && sleep 1 || true
-rm -rf "$APP"
-mv "$tmp/SystemMonitor.app" "$APP"
-xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
+    echo "Downloading SystemMonitor..."
+    curl -fsSL "$URL" -o "$tmp/SystemMonitor.zip"
+    ditto -x -k "$tmp/SystemMonitor.zip" "$tmp"
 
-open "$APP"
-echo "SystemMonitor installed in $APP and running in the menu bar."
+    pkill -x SystemMonitor 2>/dev/null && sleep 1 || true
+    rm -rf "$APP"
+    mv "$tmp/SystemMonitor.app" "$APP"
+    xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
+
+    open "$APP"
+    echo "SystemMonitor installed in $APP and running in the menu bar."
+}
+
+main
