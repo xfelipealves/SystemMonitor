@@ -1,17 +1,17 @@
 import XCTest
 @testable import SystemMonitor
 
-/// Reads the real machine, so only sanity checks.
+/// Reads the real machine, so only sanity checks. A reading that fails gives 0, which no Mac in use has.
 final class SamplingTests: XCTestCase {
     func testSystemStatsAreWithinRange() {
-        let stats = SystemStats()
-        _ = stats.cpuUsage()
-        Thread.sleep(forTimeInterval: 0.2)
+        let stats = SystemStats(), start = ContinuousClock.now
+        XCTAssertEqual(stats.cpuUsage(), 0)
+        while ContinuousClock.now < start + .milliseconds(200) {}  // keeps the CPU busy
 
-        XCTAssert((0...100).contains(stats.cpuUsage()))
-        XCTAssert((0...100).contains(stats.memoryUsage().percent))
-        XCTAssertGreaterThan(stats.memoryUsage().totalBytes, 0)
-        XCTAssertGreaterThan(stats.diskUsage().totalBytes, 0)
+        for percent in [stats.cpuUsage(), stats.memoryUsage().percent, stats.diskUsage().percent] {
+            XCTAssertGreaterThan(percent, 0)
+            XCTAssert((0...100).contains(percent), "\(percent)")
+        }
     }
 
     func testResourceUsagePercent() {
@@ -50,6 +50,7 @@ final class SamplingTests: XCTestCase {
         let sampler = ProcessSampler()
         sampler.sample()
         let icons = Set(sampler.groups.filter { !$0.key.hasSuffix(".app") }.map { ObjectIdentifier($0.icon) })
+        XCTAssertGreaterThan(icons.count, 0)
         XCTAssertLessThan(icons.count, 3)
     }
 }

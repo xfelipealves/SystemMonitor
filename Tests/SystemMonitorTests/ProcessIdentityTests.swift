@@ -96,13 +96,14 @@ final class ProcessIdentityTests: XCTestCase {
     }
 
     func testAppNameIsLookedUpOnlyOnce() {
+        let app = UUID().uuidString  // names stay known, so a repeated test needs a new one
         var lookUps = 0
         for _ in 0..<3 {
-            let name = ProcessIdentity.appName("/Applications/Looked Up Once.app") {
+            let name = ProcessIdentity.appName("/Applications/\(app).app") {
                 lookUps += 1
                 return ($0 as NSString).lastPathComponent
             }
-            XCTAssertEqual(name, "Looked Up Once")
+            XCTAssertEqual(name, app)
         }
         XCTAssertEqual(lookUps, 1)
     }
