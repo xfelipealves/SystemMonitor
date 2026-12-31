@@ -27,7 +27,7 @@
 
 ## Features
 
-- **CPU, RAM and disk in the menu bar**, refreshed every 2 seconds (or 1 or 5, under **Refresh Every**). Hover for a labeled summary.
+- **CPU, RAM and disk in the menu bar**, refreshed every 2 seconds (or 1 or 5, under **Refresh Every**). The disk changes slowly, so it is read every 30 seconds. Hover for a labeled summary.
 - **Alert colors:** CPU and disk turn yellow at 75% and red at 90%. Memory follows **memory pressure** instead, like Activity Monitor, because macOS keeps RAM full on purpose. Icons follow light and dark mode.
 - **Memory pressure and swap** shown in the menu, plus a shortcut to **Storage Settings** when the disk fills up.
 - **Top 8 apps by memory and top 5 by CPU**, with the same numbers as Activity Monitor.

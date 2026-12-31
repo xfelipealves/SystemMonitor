@@ -19,7 +19,10 @@ enum MemoryPressure: Int {
 
 /// Reads system-wide CPU, memory and disk usage from the kernel.
 final class SystemStats {
+    private static let diskInterval = Duration.seconds(30)
+
     private var previousTicks: host_cpu_load_info?
+    private var lastDisk: (usage: ResourceUsage, time: ContinuousClock.Instant)?
 
     /// Percentage of total CPU capacity used since the previous call (0 on the first call).
     func cpuUsage() -> Double {
@@ -75,13 +78,21 @@ final class SystemStats {
         return ResourceUsage(usedBytes: Int64(swap.xsu_used), totalBytes: Int64(swap.xsu_total))
     }
 
-    /// Startup volume usage. Purgeable space counts as free, matching Finder.
-    func diskUsage() -> ResourceUsage {
+    /// Startup volume usage, read again after 30 seconds: the reading is slow and the number changes slowly.
+    /// When a reading fails, the last value stays and the next call tries again.
+    func diskUsage(now: ContinuousClock.Instant = .now, read: () -> ResourceUsage? = SystemStats.readDisk) -> ResourceUsage {
+        if let last = lastDisk, now - last.time < Self.diskInterval { return last.usage }
+        if let usage = read() { lastDisk = (usage, now) }
+        return lastDisk?.usage ?? ResourceUsage(usedBytes: 0, totalBytes: 0)
+    }
+
+    /// Purgeable space counts as free, matching Finder.
+    static func readDisk() -> ResourceUsage? {
         let keys: Set<URLResourceKey> = [.volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey]
         guard let values = try? URL(fileURLWithPath: "/").resourceValues(forKeys: keys),
               let total = values.volumeTotalCapacity,
               let free = values.volumeAvailableCapacityForImportantUsage
-        else { return ResourceUsage(usedBytes: 0, totalBytes: 0) }
+        else { return nil }
         return ResourceUsage(usedBytes: Int64(total) - free, totalBytes: Int64(total))
     }
 

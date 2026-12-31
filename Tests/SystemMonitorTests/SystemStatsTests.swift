@@ -29,4 +29,24 @@ final class SystemStatsTests: XCTestCase {
         XCTAssertEqual(usage(from: (100, 100, 100, 100), to: (105, 103, 90, 102)), 100)
         XCTAssertEqual(usage(from: (100, 100, 100, 100), to: (90, 90, 90, 90)), 0)
     }
+
+    func testDiskIsReadAgainAfterThirtySeconds() {
+        let stats = SystemStats(), start = ContinuousClock.now
+        var reads = 0
+        let read: () -> ResourceUsage? = {
+            reads += 1
+            return ResourceUsage(usedBytes: Int64(reads), totalBytes: 100)
+        }
+        XCTAssertEqual(stats.diskUsage(now: start, read: read).usedBytes, 1)
+        XCTAssertEqual(stats.diskUsage(now: start + .seconds(29), read: read).usedBytes, 1)
+        XCTAssertEqual(stats.diskUsage(now: start + .seconds(30), read: read).usedBytes, 2)
+    }
+
+    func testDiskKeepsTheLastValueWhenAReadingFails() {
+        let stats = SystemStats(), start = ContinuousClock.now
+        XCTAssertEqual(stats.diskUsage(now: start) { nil }.percent, 0)
+        XCTAssertEqual(stats.diskUsage(now: start) { ResourceUsage(usedBytes: 40, totalBytes: 100) }.percent, 40)
+        XCTAssertEqual(stats.diskUsage(now: start + .seconds(60)) { nil }.percent, 40)
+        XCTAssertEqual(stats.diskUsage(now: start + .seconds(62)) { ResourceUsage(usedBytes: 50, totalBytes: 100) }.percent, 50)
+    }
 }

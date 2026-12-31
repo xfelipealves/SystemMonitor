@@ -27,7 +27,7 @@
 
 ## Recursos
 
-- **CPU, RAM e disco na barra de menus**, atualizados a cada 2 segundos (ou 1 ou 5, em **Atualizar a Cada**). Passe o mouse para ver um resumo com nomes.
+- **CPU, RAM e disco na barra de menus**, atualizados a cada 2 segundos (ou 1 ou 5, em **Atualizar a Cada**). O disco muda devagar, então é lido a cada 30 segundos. Passe o mouse para ver um resumo com nomes.
 - **Cores de alerta:** CPU e disco ficam amarelos a partir de 75% e vermelhos a partir de 90%. A memória segue a **pressão de memória**, como no Monitor de Atividade, porque o macOS mantém a RAM cheia de propósito. Os ícones seguem o modo claro e o escuro.
 - **Pressão de memória e swap** no menu, mais um atalho para os **Ajustes de Armazenamento** quando o disco enche.
 - **Os 8 apps que mais usam memória e os 5 que mais usam CPU**, com os mesmos números do Monitor de Atividade.
