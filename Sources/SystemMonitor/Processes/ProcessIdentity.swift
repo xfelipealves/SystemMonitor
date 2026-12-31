@@ -31,14 +31,15 @@ struct ProcessIdentity: Equatable {
 
         let binaryName = path.isEmpty ? processName : (path as NSString).lastPathComponent
         let name = binaryName == "com.apple.WebKit.WebContent" ? L10n.webPages : binaryName
-        let isSystem = path.isEmpty || systemPrefixes.contains { path.hasPrefix($0) }
+        let isSystem = path.isEmpty || (systemPrefixes.contains { path.hasPrefix($0) } && !path.hasPrefix(userToolsPrefix))
         return ProcessIdentity(key: "proc:" + binaryName, name: name, kind: isSystem ? .system : .commandLine)
     }
 
     /// "/Applications/Foo.app/Contents/MacOS/Foo" → "/Applications/Foo.app" (outermost bundle).
     static func appBundlePath(in path: String) -> String? {
         guard let range = path.range(of: ".app/") else { return nil }
-        return String(path[..<range.lowerBound]) + ".app"
+        let bundlePath = String(path[..<range.lowerBound]) + ".app"
+        return bundlePath.hasSuffix(hiddenPythonApp) ? nil : bundlePath
     }
 
     /// The app a command-line process was started from, e.g. "Terminal" for a `node` run in it.
@@ -50,6 +51,10 @@ struct ProcessIdentity: Equatable {
     }
 
     private static let systemPrefixes = ["/System/", "/usr/", "/sbin/", "/bin/", "/Library/Apple/"]
+    /// Homebrew on Intel, the Node.js installer and others put their tools here. macOS puts nothing in it.
+    private static let userToolsPrefix = "/usr/local/"
+    /// Python from Homebrew, python.org or Apple runs every script inside this hidden app. It is a command-line tool.
+    private static let hiddenPythonApp = "/Resources/Python.app"
 
     /// Names already looked up, by bundle path. Asking macOS again for every process was most of the cost of a refresh.
     private static var appNames: [String: String] = [:]

@@ -124,7 +124,7 @@ flowchart LR
 | Disk | Startup volume, purgeable space counted as free | Finder → Get Info |
 | Per app | `proc_pid_rusage`: `ri_phys_footprint` and CPU time | Activity Monitor → Memory and % CPU |
 
-**Grouping rule:** a process belongs to the outermost `.app` bundle in its path, so Chrome's helpers count as Chrome. An XPC service, such as a WebKit web page, belongs to the app responsible for it. Everything else is grouped by binary name.
+**Grouping rule:** a process belongs to the outermost `.app` bundle in its path, so Chrome's helpers count as Chrome. An XPC service, such as a WebKit web page, belongs to the app responsible for it. Everything else is grouped by binary name, including Python, which macOS runs inside a hidden `Python.app`.
 
 ## Project layout
 

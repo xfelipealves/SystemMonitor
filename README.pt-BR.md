@@ -124,7 +124,7 @@ flowchart LR
 | Disco | Volume de inicialização, espaço liberável conta como livre | Finder → Obter Informações |
 | Por app | `proc_pid_rusage`: `ri_phys_footprint` e tempo de CPU | Monitor de Atividade → colunas Memória e % CPU |
 
-**Regra de agrupamento:** um processo pertence ao `.app` mais externo no caminho dele, então os auxiliares do Chrome contam como Chrome. Um serviço XPC, como uma página web do WebKit, pertence ao app responsável por ele. O resto é agrupado pelo nome do executável.
+**Regra de agrupamento:** um processo pertence ao `.app` mais externo no caminho dele, então os auxiliares do Chrome contam como Chrome. Um serviço XPC, como uma página web do WebKit, pertence ao app responsável por ele. O resto é agrupado pelo nome do executável, inclusive o Python, que no macOS roda dentro de um `Python.app` escondido.
 
 ## Estrutura
 

@@ -46,6 +46,27 @@ final class ProcessIdentityTests: XCTestCase {
         XCTAssertEqual(identity.kind, .commandLine)
     }
 
+    func testToolsInUsrLocalAreNotSystemProcesses() {
+        for path in ["/usr/local/bin/node", "/usr/local/Cellar/node/24.2.0/bin/node"] {
+            let identity = ProcessIdentity.classify(path: path, processName: "node", responsiblePath: nil)
+            XCTAssertEqual(identity.name, "node")
+            XCTAssertEqual(identity.kind, .commandLine, path)
+        }
+    }
+
+    func testPythonIsACommandLineToolNotAnApp() {
+        let binary = "Resources/Python.app/Contents/MacOS/Python"
+        for path in ["/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/" + binary,
+                     "/usr/local/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/" + binary,
+                     "/Library/Frameworks/Python.framework/Versions/3.13/" + binary,
+                     "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/" + binary] {
+            let identity = ProcessIdentity.classify(path: path, processName: "Python", responsiblePath: nil)
+            XCTAssertEqual(identity, ProcessIdentity(key: "proc:Python", name: "Python", kind: .commandLine), path)
+        }
+        XCTAssertEqual(ProcessIdentity.appBundlePath(in: "/Applications/Foo.app/Contents/Resources/Python.app/Contents/MacOS/Python"),
+                       "/Applications/Foo.app")  // a Python that an app brings along still belongs to it
+    }
+
     func testSystemProcesses() {
         XCTAssertEqual(ProcessIdentity.classify(path: "/usr/libexec/trustd", processName: "trustd", responsiblePath: nil).kind,
                        .system)
