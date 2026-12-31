@@ -3,6 +3,11 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- The app no longer crashes when a Mac stays awake for weeks. The kernel's CPU counters have 32 bits and restart from zero, after about 50 days on a 10-core Mac that is mostly idle.
+
 ## [1.2.0] - 2026-11-30
 
 ### Added
@@ -39,6 +44,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Top 8 apps by memory and top 5 by CPU, with force quit.
 - Open at Login.
 
+[Unreleased]: https://github.com/xfelipealves/SystemMonitor/compare/v1.2.0...HEAD
 [1.2.0]: https://github.com/xfelipealves/SystemMonitor/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/xfelipealves/SystemMonitor/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/xfelipealves/SystemMonitor/releases/tag/v1.0.0

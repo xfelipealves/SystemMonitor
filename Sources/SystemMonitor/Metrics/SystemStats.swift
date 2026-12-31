@@ -19,22 +19,28 @@ enum MemoryPressure: Int {
 
 /// Reads system-wide CPU, memory and disk usage from the kernel.
 final class SystemStats {
-    private struct CPUTicks {
-        let busy: UInt64
-        let idle: UInt64
-    }
-
-    private var previousTicks: CPUTicks?
+    private var previousTicks: host_cpu_load_info?
 
     /// Percentage of total CPU capacity used since the previous call (0 on the first call).
     func cpuUsage() -> Double {
         guard let ticks = Self.readCPUTicks() else { return 0 }
         defer { previousTicks = ticks }
-        guard let previous = previousTicks else { return 0 }
+        return previousTicks.map { Self.cpuUsage(from: $0, to: ticks) } ?? 0
+    }
 
-        let busy = Double(ticks.busy - previous.busy)
-        let total = busy + Double(ticks.idle - previous.idle)
+    /// Busy share of the ticks between two readings, free of system calls so it can be unit tested.
+    static func cpuUsage(from previous: host_cpu_load_info, to current: host_cpu_load_info) -> Double {
+        let (oldUser, oldSystem, oldIdle, oldNice) = previous.cpu_ticks
+        let (user, system, idle, nice) = current.cpu_ticks
+        let busy = ticks(from: oldUser, to: user) + ticks(from: oldSystem, to: system) + ticks(from: oldNice, to: nice)
+        let total = busy + ticks(from: oldIdle, to: idle)
         return total > 0 ? busy / total * 100 : 0
+    }
+
+    /// The kernel counts ticks in 32 bits, all cores together, so each counter restarts from zero after weeks awake.
+    /// `&-` gives the right difference across that restart. A counter that went backwards counts as 0.
+    private static func ticks(from previous: UInt32, to current: UInt32) -> Double {
+        Double(max(0, Int32(bitPattern: current &- previous)))
     }
 
     /// Same formula as Activity Monitor's "Memory Used": app memory + wired + compressed.
@@ -79,7 +85,7 @@ final class SystemStats {
         return ResourceUsage(usedBytes: Int64(total) - free, totalBytes: Int64(total))
     }
 
-    private static func readCPUTicks() -> CPUTicks? {
+    private static func readCPUTicks() -> host_cpu_load_info? {
         var info = host_cpu_load_info()
         var count = mach_msg_type_number_t(MemoryLayout<host_cpu_load_info_data_t>.size / MemoryLayout<integer_t>.size)
         let result = withUnsafeMutablePointer(to: &info) {
@@ -87,9 +93,6 @@ final class SystemStats {
                 host_statistics(mach_host_self(), HOST_CPU_LOAD_INFO, $0, &count)
             }
         }
-        guard result == KERN_SUCCESS else { return nil }
-
-        let (user, system, idle, nice) = info.cpu_ticks
-        return CPUTicks(busy: UInt64(user) + UInt64(system) + UInt64(nice), idle: UInt64(idle))
+        return result == KERN_SUCCESS ? info : nil
     }
 }
