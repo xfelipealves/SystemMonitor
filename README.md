@@ -90,14 +90,12 @@ The source code is all here, and every release is built from it by [GitHub Actio
 
 ### Uninstall
 
-Choose **Quit** in the menu, then run:
+Turn off **Open at Login** if you turned it on, choose **Quit** in the menu, then run:
 
 ```sh
 rm -rf /Applications/SystemMonitor.app
 defaults delete com.xfelipealves.systemmonitor 2>/dev/null
 ```
-
-If you turned on Open at Login, turn it off before deleting the app.
 
 ## How it works
 

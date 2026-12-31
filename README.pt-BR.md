@@ -90,14 +90,12 @@ Todo o código está aqui, e cada versão é compilada a partir dele pelo [GitHu
 
 ### Desinstalar
 
-Escolha **Sair** no menu e rode:
+Desligue **Abrir ao iniciar o Mac**, se estiver ligado, escolha **Sair** no menu e rode:
 
 ```sh
 rm -rf /Applications/SystemMonitor.app
 defaults delete com.xfelipealves.systemmonitor 2>/dev/null
 ```
-
-Se você ligou o Abrir ao iniciar o Mac, desligue antes de apagar o app.
 
 ## Como funciona
 
