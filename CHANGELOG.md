@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Changed
 - App names are looked up once instead of on every refresh. The process list takes about 4.5 ms instead of 18 ms, on an M2 with about 500 processes.
 - The disk is read every 30 seconds instead of on every refresh. Between readings, the menu bar numbers take about 0.3 ms instead of 5 ms.
+- Command-line and system processes share two icons, instead of keeping one more in memory for each new name.
 
 ## [1.2.0] - 2026-11-30
 

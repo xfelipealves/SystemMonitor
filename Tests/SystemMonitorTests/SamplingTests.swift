@@ -44,4 +44,12 @@ final class SamplingTests: XCTestCase {
         XCTAssertEqual(top.map(\.memoryBytes), top.map(\.memoryBytes).sorted(by: >))
         XCTAssertTrue(top.allSatisfy { !$0.pids.isEmpty })
     }
+
+    /// One icon for each new name would add up in an app that stays open for months.
+    func testProcessesOutsideAppsShareTwoIcons() {
+        let sampler = ProcessSampler()
+        sampler.sample()
+        let icons = Set(sampler.groups.filter { !$0.key.hasSuffix(".app") }.map { ObjectIdentifier($0.icon) })
+        XCTAssertLessThan(icons.count, 3)
+    }
 }

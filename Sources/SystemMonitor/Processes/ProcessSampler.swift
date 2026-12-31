@@ -29,11 +29,15 @@ final class ProcessSampler {
     /// Quitting these logs the user out or breaks the session.
     private static let protectedNames: Set<String> = ["loginwindow", "WindowServer", "launchd", "kernel_task"]
 
+    private static let iconSize = NSSize(width: 16, height: 16)
+
     private(set) var groups: [ProcessGroup] = []
 
     private var previousCPUTime: [pid_t: UInt64] = [:]
     private var previousSampleTime: UInt64 = 0
-    private var iconCache: [String: NSImage] = [:]
+    private var appIcons: [String: NSImage] = [:]
+    private let commandLineIcon = ProcessSampler.symbolIcon("terminal")
+    private let systemIcon = ProcessSampler.symbolIcon("gearshape")
     private let timebase: mach_timebase_info_data_t = {
         var info = mach_timebase_info_data_t()
         mach_timebase_info(&info)
@@ -95,19 +99,21 @@ final class ProcessSampler {
     }
 
     private func icon(for identity: ProcessIdentity) -> NSImage {
-        if let cached = iconCache[identity.key] { return cached }
-
-        let icon: NSImage
         switch identity.kind {
+        case .commandLine: return commandLineIcon
+        case .system: return systemIcon
         case .app(let bundlePath):
-            icon = NSWorkspace.shared.icon(forFile: bundlePath).copy() as! NSImage
-        case .commandLine:
-            icon = NSImage(systemSymbolName: "terminal", accessibilityDescription: nil) ?? NSImage()
-        case .system:
-            icon = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil) ?? NSImage()
+            if let cached = appIcons[bundlePath] { return cached }
+            let icon = NSWorkspace.shared.icon(forFile: bundlePath).copy() as! NSImage
+            icon.size = Self.iconSize
+            appIcons[bundlePath] = icon
+            return icon
         }
-        icon.size = NSSize(width: 16, height: 16)
-        iconCache[identity.key] = icon
+    }
+
+    private static func symbolIcon(_ name: String) -> NSImage {
+        let icon = NSImage(systemSymbolName: name, accessibilityDescription: nil) ?? NSImage()
+        icon.size = iconSize
         return icon
     }
 }
