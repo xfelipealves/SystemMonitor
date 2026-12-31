@@ -22,8 +22,10 @@ final class ProcessTerminatorTests: XCTestCase {
     }
 
     func testAProcessThatIgnoresQuitIsReportedAsStillRunning() throws {
-        let stubborn = try start("/bin/zsh", ["-f", "-c", "trap '' TERM; while true; do sleep 0.1; done"])
-        Thread.sleep(forTimeInterval: 0.5)  // time for the script to set its trap
+        let output = Pipe()  // without a reader, the script ends: nothing else would stop it if the tests were killed
+        let script = "trap '' TERM; while echo running; do sleep 0.1; done"
+        let stubborn = try start("/bin/zsh", ["-f", "-c", script], output: output)
+        _ = output.fileHandleForReading.availableData  // waits until the script has set its trap
         let shells = group("proc:zsh", stubborn)
 
         XCTAssertEqual(ProcessTerminator.quit(shells), 0)
@@ -39,14 +41,16 @@ final class ProcessTerminatorTests: XCTestCase {
     func testAPIDReusedByAnotherProgramIsLeftAlone() throws {
         let sleeper = try start("/bin/sleep", ["60"])
         XCTAssertEqual(ProcessTerminator.forceQuit(group("proc:another-program", sleeper)), 0)
-        Thread.sleep(forTimeInterval: 0.3)
-        XCTAssertTrue(sleeper.isRunning)
+        sleeper.terminate()
+        sleeper.waitUntilExit()
+        XCTAssertEqual(sleeper.terminationStatus, SIGTERM)  // SIGKILL if Force Quit had reached it first
     }
 
-    private func start(_ path: String, _ arguments: [String]) throws -> Process {
+    private func start(_ path: String, _ arguments: [String], output: Pipe? = nil) throws -> Process {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: path)
         process.arguments = arguments
+        if let output { process.standardOutput = output }
         try process.run()
         addTeardownBlock { if process.isRunning { kill(process.processIdentifier, SIGKILL) } }
         return process

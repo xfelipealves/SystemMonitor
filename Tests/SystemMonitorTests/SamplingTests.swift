@@ -25,7 +25,7 @@ final class SamplingTests: XCTestCase {
 
         let busy = Process()
         busy.executableURL = URL(fileURLWithPath: "/usr/bin/yes")
-        busy.standardOutput = FileHandle.nullDevice
+        busy.standardOutput = Pipe()  // without a reader, it ends: nothing else would stop it if the tests were killed
         try busy.run()
         defer { busy.terminate() }
         Thread.sleep(forTimeInterval: 0.5)
