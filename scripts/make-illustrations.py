@@ -45,11 +45,14 @@ def disk_icon(x, y, c):
             f'<circle cx="{x + 13.5}" cy="{y + 9.7}" r="1" fill="{c}"/>')
 
 
-def status_item(x, y, values, default_color, spacing=68):
-    """The three menu bar indicators. `values` are percentages; colors follow the app's thresholds."""
+def status_item(x, y, values, default_color, spacing=68, pressure_color=None):
+    """The three menu bar indicators. `values` are percentages. CPU and disk are colored by the app's thresholds,
+    memory by its pressure."""
     parts = []
     for icon, value in zip((cpu_icon, ram_icon, disk_icon), values):
         color = RED if value >= 90 else YELLOW if value >= 75 else default_color
+        if icon is ram_icon:
+            color = pressure_color or default_color
         parts.append(icon(x, y, color))
         parts.append(text(x + 21, y + 12, f"{value}%", 13, color, 500))
         x += spacing
@@ -63,14 +66,14 @@ def app_icon(x, y, color, size=16):
 # MARK: - Preview: menu bar item with its menu open
 
 def preview():
-    width, height = 760, 540
+    width, height = 760, 606
     menu_x, menu_w, row = 330, 400, 22
     memory_rows = [("Google Chrome", "3.1 GB", "#4285F4"), ("Xcode", "2.4 GB", "#1C8CF0"),
                    ("Safari", "1.8 GB", "#1E90FF"), ("Slack", "1.2 GB", "#611F69"),
                    ("Spotify", "640 MB", "#1DB954"), ("Figma", "590 MB", "#F24E1E"),
-                   ("node", "410 MB", "#5F6368"), ("Finder", "180 MB", "#3FA9F5")]
+                   ("node · Terminal", "410 MB", "#5F6368"), ("Finder", "180 MB", "#3FA9F5")]
     cpu_rows = [("Xcode", "84.2%", "#1C8CF0"), ("Google Chrome", "31.5%", "#4285F4"),
-                ("node", "12.0%", "#5F6368"), ("Spotify", "4.3%", "#1DB954"), ("Slack", "2.1%", "#611F69")]
+                ("node · Terminal", "12.0%", "#5F6368"), ("Spotify", "4.3%", "#1DB954"), ("Slack", "2.1%", "#611F69")]
 
     body = [f'<rect width="{width}" height="{height}" rx="16" fill="url(#wall)"/>',
             f'<rect width="{width}" height="30" fill="#000" opacity="0.35"/>',
@@ -78,7 +81,7 @@ def preview():
             *status_item(menu_x + 16, 8, (23, 81, 92), WHITE),
             text(width - 24, 20, "Tue Oct 6  5:55 PM", 13, WHITE, 500, "end")]
 
-    rows = 2 + len(memory_rows) + 1 + len(cpu_rows) + 3
+    rows = 4 + len(memory_rows) + 1 + len(cpu_rows) + 4
     menu_y, menu_h = 36, rows * row + 3 * 11 + 12
     body.append(f'<g filter="url(#shadow)"><rect x="{menu_x}" y="{menu_y}" width="{menu_w}" height="{menu_h}" '
                 f'rx="11" fill="#2B2B30" fill-opacity="0.96" stroke="#FFFFFF" stroke-opacity="0.12"/></g>')
@@ -112,23 +115,28 @@ def preview():
                 f'<rect x="{left + 7}" y="{y + 5}" width="3" height="12" fill="{WHITE}"/>'
                 f'<rect x="{left + 12}" y="{y + 11}" width="3" height="6" fill="{WHITE}"/>')
     item("RAM 12.9 GB / 16 GB   ·   Disk 461 GB / 500 GB")
+    body.append(ram_icon(left, y + 4, WHITE))
+    item("Memory pressure: Normal   ·   Swap 1.2 GB")
+    body.append(disk_icon(left, y + 4, WHITE))
+    item("Storage Settings…")
     separator()
     header("Top memory — click to quit")
     for i, (name, value, color) in enumerate(memory_rows):
         item(name, value, color, highlighted=(i == 0))
     separator()
-    header("Top CPU")
+    header("Top CPU — % of one core")
     for name, value, color in cpu_rows:
         item(name, value, color)
     separator()
     item("Open at Login", mark="✓")
+    item("Refresh Every", "›")
     item("Language", "›")
     item("Quit", "⌘Q")
 
     body += [text(40, 120, "Real time", 26, "#FFFFFF", 700),
              text(40, 148, "CPU, RAM and disk in", 15, "#D1D1F0"),
              text(40, 168, "your Mac menu bar.", 15, "#D1D1F0")]
-    for i, (color, label) in enumerate([(WHITE, "normal"), (YELLOW, "≥ 75%"), (RED, "≥ 90%")]):
+    for i, (color, label) in enumerate([(WHITE, "normal"), (YELLOW, "CPU or disk ≥ 75%"), (RED, "CPU or disk ≥ 90%")]):
         body += [f'<circle cx="48" cy="{210 + i * 26}" r="6" fill="{color}"/>', text(62, 215 + i * 26, label, 14, "#E5E5F7")]
     body += [text(40, 330, "Click an app to quit", 15, "#D1D1F0"), text(40, 350, "or force quit it.", 15, "#D1D1F0")]
 
@@ -175,10 +183,10 @@ def menu_bar():
         y = 18 + i * 54
         body += [f'<rect x="16" y="{y}" width="{width - 32}" height="42" rx="10" fill="{bar}" fill-opacity="0.92"/>',
                  text(36, y + 26, label, 13, ink, 600)]
-        for j, values in enumerate([(12, 48, 63), (35, 81, 70), (97, 92, 91)]):
+        for j, values in enumerate([(12, 48, 63), (35, 81, 78), (97, 92, 91)]):
             x = 112 + j * 212
             body.append(f'<rect x="{x - 10}" y="{y + 7}" width="196" height="28" rx="7" fill="{ink}" fill-opacity="0.07"/>')
-            body += status_item(x, y + 15, values, ink, spacing=62)
+            body += status_item(x, y + 15, values, ink, spacing=62, pressure_color=RED if j == 2 else None)
     return svg(width, height, body, WALLPAPER)
 
 
