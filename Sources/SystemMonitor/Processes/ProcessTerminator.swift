@@ -21,9 +21,16 @@ enum ProcessTerminator {
         send(SIGKILL, to: livePIDs(of: group))
     }
 
-    /// How many processes of the group are still running, for example shells, which ignore SIGTERM.
-    static func stillRunning(_ group: ProcessGroup) -> Int {
-        livePIDs(of: group).filter { LibProc.resourceUsage(of: $0) != nil }.count  // nil once a process has exited
+    /// How many processes of the group ignored SIGTERM, as shells do. One with a window doesn't count: it may be asking
+    /// to save.
+    static func stillRunning(_ group: ProcessGroup, appPIDs: Set<pid_t> = runningAppPIDs()) -> Int {
+        livePIDs(of: group)
+            .filter { !appPIDs.contains($0) && LibProc.resourceUsage(of: $0) != nil }  // nil once a process has exited
+            .count
+    }
+
+    static func runningAppPIDs() -> Set<pid_t> {
+        Set(NSWorkspace.shared.runningApplications.map(\.processIdentifier))
     }
 
     /// Skips PIDs that were reused by another program since the group was sampled.

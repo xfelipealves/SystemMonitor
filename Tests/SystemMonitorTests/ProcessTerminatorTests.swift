@@ -29,6 +29,7 @@ final class ProcessTerminatorTests: XCTestCase {
         XCTAssertEqual(ProcessTerminator.quit(shells), 0)
         Thread.sleep(forTimeInterval: 0.3)
         XCTAssertEqual(ProcessTerminator.stillRunning(shells), 1)
+        XCTAssertEqual(ProcessTerminator.stillRunning(shells, appPIDs: [stubborn.processIdentifier]), 0)  // may be asking to save
 
         XCTAssertEqual(ProcessTerminator.forceQuit(shells), 0)
         stubborn.waitUntilExit()
