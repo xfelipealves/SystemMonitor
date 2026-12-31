@@ -11,6 +11,7 @@ struct ProcessIdentity: Equatable {
 
     /// Outermost `.app` bundle path, or `proc:<binary name>` for processes outside an app.
     let key: String
+    static let processKeyPrefix = "proc:"
     let name: String
     let kind: Kind
 
@@ -32,7 +33,7 @@ struct ProcessIdentity: Equatable {
         let binaryName = path.isEmpty ? processName : toolName(in: path)
         let name = binaryName == "com.apple.WebKit.WebContent" ? L10n.webPages : binaryName
         let isSystem = path.isEmpty || (systemPrefixes.contains { path.hasPrefix($0) } && !path.hasPrefix(userToolsPrefix))
-        return ProcessIdentity(key: "proc:" + binaryName, name: name, kind: isSystem ? .system : .commandLine)
+        return ProcessIdentity(key: processKeyPrefix + binaryName, name: name, kind: isSystem ? .system : .commandLine)
     }
 
     /// The binary's name. Some installers name it after the version, so ".../foo/versions/2.1.3" → "foo".

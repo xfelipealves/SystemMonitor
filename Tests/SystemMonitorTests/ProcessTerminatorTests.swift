@@ -1,0 +1,43 @@
+import AppKit
+import XCTest
+@testable import SystemMonitor
+
+final class ProcessTerminatorTests: XCTestCase {
+    func testHelpersAreLeftToTheirApp() {
+        XCTAssertEqual(ProcessTerminator.pidsToSignal([10, 11, 12], appPIDs: [10], isApp: true), [])
+        XCTAssertEqual(ProcessTerminator.pidsToSignal([11, 12], appPIDs: [], isApp: true), [11, 12])
+    }
+
+    func testProcessesThatOnlyShareANameAreAllSignaled() {
+        XCTAssertEqual(ProcessTerminator.pidsToSignal([10, 11, 12], appPIDs: [10], isApp: false), [11, 12])
+        XCTAssertEqual(ProcessTerminator.pidsToSignal([10, 11], appPIDs: [], isApp: false), [10, 11])
+    }
+
+    func testQuitEndsAProcess() throws {
+        let sleeper = try start("/bin/sleep", ["60"])
+        XCTAssertEqual(ProcessTerminator.quit(group("proc:sleep", sleeper)), 0)
+        sleeper.waitUntilExit()
+        XCTAssertEqual(sleeper.terminationReason, .uncaughtSignal)
+        XCTAssertEqual(sleeper.terminationStatus, SIGTERM)
+    }
+
+    func testAPIDReusedByAnotherProgramIsLeftAlone() throws {
+        let sleeper = try start("/bin/sleep", ["60"])
+        XCTAssertEqual(ProcessTerminator.forceQuit(group("proc:another-program", sleeper)), 0)
+        Thread.sleep(forTimeInterval: 0.3)
+        XCTAssertTrue(sleeper.isRunning)
+    }
+
+    private func start(_ path: String, _ arguments: [String]) throws -> Process {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: path)
+        process.arguments = arguments
+        try process.run()
+        addTeardownBlock { if process.isRunning { kill(process.processIdentifier, SIGKILL) } }
+        return process
+    }
+
+    private func group(_ key: String, _ process: Process) -> ProcessGroup {
+        ProcessGroup(key: key, name: key, icon: NSImage(), pids: [process.processIdentifier])
+    }
+}

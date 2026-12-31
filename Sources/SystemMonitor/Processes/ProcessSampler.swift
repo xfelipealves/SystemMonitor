@@ -15,6 +15,9 @@ struct ProcessGroup {
     /// Apps that started a command-line group's processes, e.g. "Terminal" for `node`.
     var launchedBy: Set<String> = []
 
+    /// False for processes that only share a name, like every `node`.
+    var isApp: Bool { !key.hasPrefix(ProcessIdentity.processKeyPrefix) }
+
     /// "node · Terminal" when every process came from one app, so generic names say where they run.
     var displayName: String {
         launchedBy.count == 1 ? "\(name) · \(launchedBy.first!)" : name

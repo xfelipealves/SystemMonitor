@@ -6,10 +6,14 @@ enum ProcessTerminator {
     static func quit(_ group: ProcessGroup) -> Int {
         let pids = Set(livePIDs(of: group))
         let apps = NSWorkspace.shared.runningApplications.filter { pids.contains($0.processIdentifier) }
-        guard apps.isEmpty else {
-            return apps.filter { !$0.terminate() }.count  // helpers exit together with their app
-        }
-        return send(SIGTERM, to: pids)
+        let others = pidsToSignal(pids, appPIDs: Set(apps.map(\.processIdentifier)), isApp: group.isApp)
+        return apps.filter { !$0.terminate() }.count + send(SIGTERM, to: others)
+    }
+
+    /// Which processes need SIGTERM besides the ⌘Q request. An app's helpers exit together with it, but processes that
+    /// only share a name don't: one Python script with a window says nothing about the others.
+    static func pidsToSignal(_ pids: Set<pid_t>, appPIDs: Set<pid_t>, isApp: Bool) -> Set<pid_t> {
+        isApp && !appPIDs.isEmpty ? [] : pids.subtracting(appPIDs)
     }
 
     /// Ends every process of the group immediately. Unsaved changes are lost.
