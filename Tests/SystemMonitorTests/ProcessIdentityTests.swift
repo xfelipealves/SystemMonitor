@@ -77,6 +77,14 @@ final class ProcessIdentityTests: XCTestCase {
     func testAppBundlePath() {
         XCTAssertEqual(ProcessIdentity.appBundlePath(in: "/Applications/Foo.app/Contents/MacOS/Foo"), "/Applications/Foo.app")
         XCTAssertNil(ProcessIdentity.appBundlePath(in: "/usr/bin/apparent"))
+        XCTAssertEqual(ProcessIdentity.appBundlePath(in: "/Applications/Phone.app/Wrapper/Phone.app/Phone"), "/Applications/Phone.app")
+        XCTAssertEqual(ProcessIdentity.appBundlePath(in: "/Users/me/Simulator/Runner.app/Runner"), "/Users/me/Simulator/Runner.app")
+    }
+
+    func testFolderNamedLikeAnAppIsNotAnApp() {
+        XCTAssertNil(ProcessIdentity.appBundlePath(in: "/Users/me/sites/shop.app/server/bin/api"))
+        XCTAssertEqual(ProcessIdentity.appBundlePath(in: "/Users/me/sites/shop.app/build/Shop.app/Contents/MacOS/Shop"),
+                       "/Users/me/sites/shop.app/build/Shop.app")
     }
 
     func testAppNameIsLookedUpOnlyOnce() {

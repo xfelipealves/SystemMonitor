@@ -37,9 +37,16 @@ struct ProcessIdentity: Equatable {
 
     /// "/Applications/Foo.app/Contents/MacOS/Foo" → "/Applications/Foo.app" (outermost bundle).
     static func appBundlePath(in path: String) -> String? {
-        guard let range = path.range(of: ".app/") else { return nil }
-        let bundlePath = String(path[..<range.lowerBound]) + ".app"
-        return bundlePath.hasSuffix(hiddenPythonApp) ? nil : bundlePath
+        var start = path.startIndex
+        while let range = path.range(of: ".app/", range: start..<path.endIndex) {
+            let inside = path[range.upperBound...]
+            if !inside.contains("/") || bundleFolders.contains(where: inside.hasPrefix) {
+                let bundlePath = String(path[..<range.lowerBound]) + ".app"
+                return bundlePath.hasSuffix(hiddenPythonApp) ? nil : bundlePath
+            }
+            start = range.upperBound  // a plain folder that happens to be called "something.app"
+        }
+        return nil
     }
 
     /// The app a command-line process was started from, e.g. "Terminal" for a `node` run in it.
@@ -53,6 +60,8 @@ struct ProcessIdentity: Equatable {
     private static let systemPrefixes = ["/System/", "/usr/", "/sbin/", "/bin/", "/Library/Apple/"]
     /// Homebrew on Intel, the Node.js installer and others put their tools here. macOS puts nothing in it.
     private static let userToolsPrefix = "/usr/local/"
+    /// What an app bundle has inside: Mac apps, then iPhone apps (in the Simulator, the binary can also be at the top).
+    private static let bundleFolders = ["Contents/", "Wrapper/", "PlugIns/", "Frameworks/"]
     /// Python from Homebrew, python.org or Apple runs every script inside this hidden app. It is a command-line tool.
     private static let hiddenPythonApp = "/Resources/Python.app"
 
