@@ -24,10 +24,12 @@ enum Language: String, CaseIterable {
 /// User-facing strings. English is the default; the choice is saved in UserDefaults.
 enum L10n {
     private static let languageKey = "language"
+    /// Tests replace it, so they neither depend on the user's preferences nor write to them.
+    static var defaults = UserDefaults.standard
 
     static var language: Language {
-        get { UserDefaults.standard.string(forKey: languageKey).flatMap(Language.init) ?? .english }
-        set { UserDefaults.standard.set(newValue.rawValue, forKey: languageKey) }
+        get { defaults.string(forKey: languageKey).flatMap(Language.init) ?? .english }
+        set { defaults.set(newValue.rawValue, forKey: languageKey) }
     }
 
     // MARK: Menu
