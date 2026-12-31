@@ -58,6 +58,18 @@ final class ProcessIdentityTests: XCTestCase {
         XCTAssertNil(ProcessIdentity.appBundlePath(in: "/usr/bin/apparent"))
     }
 
+    func testAppNameIsLookedUpOnlyOnce() {
+        var lookUps = 0
+        for _ in 0..<3 {
+            let name = ProcessIdentity.appName("/Applications/Looked Up Once.app") {
+                lookUps += 1
+                return ($0 as NSString).lastPathComponent
+            }
+            XCTAssertEqual(name, "Looked Up Once")
+        }
+        XCTAssertEqual(lookUps, 1)
+    }
+
     func testDisplayNameShowsSingleLaunchingApp() {
         var group = ProcessGroup(key: "proc:node", name: "node", icon: NSImage())
         XCTAssertEqual(group.displayName, "node")

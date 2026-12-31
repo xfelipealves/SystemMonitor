@@ -46,13 +46,20 @@ struct ProcessIdentity: Equatable {
         LibProc.responsiblePID(for: pid)
             .map(LibProc.executablePath(of:))
             .flatMap(appBundlePath(in:))
-            .map(appName)
+            .map { appName($0) }
     }
 
     private static let systemPrefixes = ["/System/", "/usr/", "/sbin/", "/bin/", "/Library/Apple/"]
 
-    static func appName(_ bundlePath: String) -> String {
-        let name = FileManager.default.displayName(atPath: bundlePath)
-        return name.hasSuffix(".app") ? String(name.dropLast(4)) : name
+    /// Names already looked up, by bundle path. Asking macOS again for every process was most of the cost of a refresh.
+    private static var appNames: [String: String] = [:]
+
+    static func appName(_ bundlePath: String,
+                        lookUp: (String) -> String = FileManager.default.displayName(atPath:)) -> String {
+        if let known = appNames[bundlePath] { return known }
+        let fileName = lookUp(bundlePath)
+        let name = fileName.hasSuffix(".app") ? String(fileName.dropLast(4)) : fileName
+        appNames[bundlePath] = name
+        return name
     }
 }
