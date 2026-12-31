@@ -8,6 +8,7 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
         static let refreshIntervalKey = "refreshInterval"
         static let memoryRows = 8
         static let cpuRows = 5
+        static let quitGracePeriod: TimeInterval = 3
         static let storageSettingsURL = URL(string: "x-apple.systempreferences:com.apple.settings.Storage")!
     }
 
@@ -194,12 +195,22 @@ final class StatusMenuController: NSObject, NSMenuDelegate {
 
         let failures: Int
         switch Alerts.askHowToQuit(group) {
-        case .quit: failures = ProcessTerminator.quit(group)
+        case .quit:
+            failures = ProcessTerminator.quit(group)
+            if failures == 0 && !group.isApp { warnIfStillRunning(group) }  // an app may be asking to save
         case .forceQuit: failures = ProcessTerminator.forceQuit(group)
         case .cancel: return
         }
         if failures > 0 {
             Alerts.show(L10n.quitFailed(count: failures, name: group.name))
+        }
+    }
+
+    /// Command-line programs may ignore a normal quit without any error, so look again a moment later.
+    private func warnIfStillRunning(_ group: ProcessGroup) {
+        Timer.scheduledTimer(withTimeInterval: Config.quitGracePeriod, repeats: false) { _ in
+            let count = ProcessTerminator.stillRunning(group)
+            if count > 0 { Alerts.show(L10n.stillRunning(count: count, name: group.name)) }
         }
     }
 

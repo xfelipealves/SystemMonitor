@@ -21,6 +21,20 @@ final class ProcessTerminatorTests: XCTestCase {
         XCTAssertEqual(sleeper.terminationStatus, SIGTERM)
     }
 
+    func testAProcessThatIgnoresQuitIsReportedAsStillRunning() throws {
+        let stubborn = try start("/bin/zsh", ["-f", "-c", "trap '' TERM; while true; do sleep 0.1; done"])
+        Thread.sleep(forTimeInterval: 0.5)  // time for the script to set its trap
+        let shells = group("proc:zsh", stubborn)
+
+        XCTAssertEqual(ProcessTerminator.quit(shells), 0)
+        Thread.sleep(forTimeInterval: 0.3)
+        XCTAssertEqual(ProcessTerminator.stillRunning(shells), 1)
+
+        XCTAssertEqual(ProcessTerminator.forceQuit(shells), 0)
+        stubborn.waitUntilExit()
+        XCTAssertEqual(ProcessTerminator.stillRunning(shells), 0)
+    }
+
     func testAPIDReusedByAnotherProgramIsLeftAlone() throws {
         let sleeper = try start("/bin/sleep", ["60"])
         XCTAssertEqual(ProcessTerminator.forceQuit(group("proc:another-program", sleeper)), 0)

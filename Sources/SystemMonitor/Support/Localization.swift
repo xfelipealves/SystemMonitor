@@ -94,6 +94,11 @@ enum L10n {
              "Não foi possível encerrar \(count) processo(s) de “\(name)”.")
     }
 
+    static func stillRunning(count: Int, name: String) -> String {
+        text("\(count) process(es) of “\(name)” are still running. Some programs ignore Quit: use Force Quit to end them.",
+             "\(count) processo(s) de “\(name)” ainda estão abertos. Alguns programas ignoram o Encerrar: use Forçar Encerramento.")
+    }
+
     static func launchAtLoginFailed(_ reason: String) -> String {
         text("Couldn't change Open at Login: \(reason)", "Não foi possível alterar o início automático: \(reason)")
     }

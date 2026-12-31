@@ -21,6 +21,11 @@ enum ProcessTerminator {
         send(SIGKILL, to: livePIDs(of: group))
     }
 
+    /// How many processes of the group are still running, for example shells, which ignore SIGTERM.
+    static func stillRunning(_ group: ProcessGroup) -> Int {
+        livePIDs(of: group).filter { LibProc.resourceUsage(of: $0) != nil }.count  // nil once a process has exited
+    }
+
     /// Skips PIDs that were reused by another program since the group was sampled.
     private static func livePIDs(of group: ProcessGroup) -> [pid_t] {
         group.pids.filter { ProcessIdentity.of(pid: $0).key == group.key }
