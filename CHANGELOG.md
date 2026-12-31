@@ -3,6 +3,23 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- The app no longer crashes when a Mac stays awake for weeks. The kernel's CPU counters have 32 bits and restart from zero, after about 50 days on a 10-core Mac that is mostly idle.
+- Python and the tools in `/usr/local` (Homebrew on Intel, Node.js installer) now count as command-line tools, so they also show the app they were started from, like `Python · Terminal`.
+- A folder with a name that ends in `.app`, like a website project, is no longer shown as an app.
+- Tools with a binary named after its version show their own name instead of a number like `2.1.3`.
+- A process that started since the last refresh shows its CPU right away instead of 0%.
+- **Quit** on a command-line group now reaches every process in it, even when one of them has a window.
+- When a program ignores **Quit**, as shells do, the app now says so and suggests **Force Quit**.
+- The installer does nothing if its download is cut short, and it checks that it can write to `/Applications` before it closes the running app.
+
+### Changed
+- App names are looked up once instead of on every refresh. The process list takes about 4.5 ms instead of 18 ms, on an M2 with about 500 processes.
+- The disk is read every 30 seconds instead of on every refresh. Between readings, the menu bar numbers take about 0.3 ms instead of 5 ms.
+- Command-line and system processes share two icons, instead of keeping one more in memory for each new name.
+
 ## [1.2.0] - 2026-11-30
 
 ### Added
@@ -39,6 +56,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Top 8 apps by memory and top 5 by CPU, with force quit.
 - Open at Login.
 
+[Unreleased]: https://github.com/xfelipealves/SystemMonitor/compare/v1.2.0...HEAD
 [1.2.0]: https://github.com/xfelipealves/SystemMonitor/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/xfelipealves/SystemMonitor/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/xfelipealves/SystemMonitor/releases/tag/v1.0.0

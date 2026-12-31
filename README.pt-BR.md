@@ -27,7 +27,7 @@
 
 ## Recursos
 
-- **CPU, RAM e disco na barra de menus**, atualizados a cada 2 segundos (ou 1 ou 5, em **Atualizar a Cada**). Passe o mouse para ver um resumo com nomes.
+- **CPU, RAM e disco na barra de menus**, atualizados a cada 2 segundos (ou 1 ou 5, em **Atualizar a Cada**). O disco muda devagar, então é lido a cada 30 segundos. Passe o mouse para ver um resumo com nomes.
 - **Cores de alerta:** CPU e disco ficam amarelos a partir de 75% e vermelhos a partir de 90%. A memória segue a **pressão de memória**, como no Monitor de Atividade, porque o macOS mantém a RAM cheia de propósito. Os ícones seguem o modo claro e o escuro.
 - **Pressão de memória e swap** no menu, mais um atalho para os **Ajustes de Armazenamento** quando o disco enche.
 - **Os 8 apps que mais usam memória e os 5 que mais usam CPU**, com os mesmos números do Monitor de Atividade.
@@ -90,14 +90,12 @@ Todo o código está aqui, e cada versão é compilada a partir dele pelo [GitHu
 
 ### Desinstalar
 
-Escolha **Sair** no menu e rode:
+Desligue **Abrir ao iniciar o Mac**, se estiver ligado, escolha **Sair** no menu e rode:
 
 ```sh
 rm -rf /Applications/SystemMonitor.app
 defaults delete com.xfelipealves.systemmonitor 2>/dev/null
 ```
-
-Se você ligou o Abrir ao iniciar o Mac, desligue antes de apagar o app.
 
 ## Como funciona
 
@@ -124,7 +122,7 @@ flowchart LR
 | Disco | Volume de inicialização, espaço liberável conta como livre | Finder → Obter Informações |
 | Por app | `proc_pid_rusage`: `ri_phys_footprint` e tempo de CPU | Monitor de Atividade → colunas Memória e % CPU |
 
-**Regra de agrupamento:** um processo pertence ao `.app` mais externo no caminho dele, então os auxiliares do Chrome contam como Chrome. Um serviço XPC, como uma página web do WebKit, pertence ao app responsável por ele. O resto é agrupado pelo nome do executável.
+**Regra de agrupamento:** um processo pertence ao `.app` mais externo no caminho dele, então os auxiliares do Chrome contam como Chrome. Um serviço XPC, como uma página web do WebKit, pertence ao app responsável por ele. O resto é agrupado pelo nome do executável, inclusive o Python, que no macOS roda dentro de um `Python.app` escondido.
 
 ## Estrutura
 
@@ -176,6 +174,7 @@ O GitHub Actions roda os testes, compila o app universal e publica a versão, us
 ## Limitações
 
 - Só aparecem os seus processos. Ler os de outros usuários e os do sistema (root) exige privilégios de administrador.
+- Processos que começam e terminam entre duas atualizações não aparecem. Por isso, numa compilação grande, a soma da lista pode ser menor que o número da barra.
 - Encerrar um grupo afeta todos os processos dele. Por exemplo, encerrar `node` fecha todos os processos `node` abertos.
 - Se a barra de menus estiver cheia, o notch pode esconder o indicador.
 

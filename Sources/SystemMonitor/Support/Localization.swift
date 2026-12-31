@@ -24,10 +24,12 @@ enum Language: String, CaseIterable {
 /// User-facing strings. English is the default; the choice is saved in UserDefaults.
 enum L10n {
     private static let languageKey = "language"
+    /// Tests replace it, so they neither depend on the user's preferences nor write to them.
+    static var defaults = UserDefaults.standard
 
     static var language: Language {
-        get { UserDefaults.standard.string(forKey: languageKey).flatMap(Language.init) ?? .english }
-        set { UserDefaults.standard.set(newValue.rawValue, forKey: languageKey) }
+        get { defaults.string(forKey: languageKey).flatMap(Language.init) ?? .english }
+        set { defaults.set(newValue.rawValue, forKey: languageKey) }
     }
 
     // MARK: Menu
@@ -92,6 +94,11 @@ enum L10n {
     static func quitFailed(count: Int, name: String) -> String {
         text("Couldn't quit \(count) process(es) of “\(name)”.",
              "Não foi possível encerrar \(count) processo(s) de “\(name)”.")
+    }
+
+    static func stillRunning(count: Int, name: String) -> String {
+        text("\(count) process(es) of “\(name)” are still running. Some programs ignore Quit: use Force Quit to end them.",
+             "\(count) processo(s) de “\(name)” ainda estão abertos. Alguns programas ignoram o Encerrar: use Forçar Encerramento.")
     }
 
     static func launchAtLoginFailed(_ reason: String) -> String {

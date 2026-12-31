@@ -27,7 +27,7 @@
 
 ## Features
 
-- **CPU, RAM and disk in the menu bar**, refreshed every 2 seconds (or 1 or 5, under **Refresh Every**). Hover for a labeled summary.
+- **CPU, RAM and disk in the menu bar**, refreshed every 2 seconds (or 1 or 5, under **Refresh Every**). The disk changes slowly, so it is read every 30 seconds. Hover for a labeled summary.
 - **Alert colors:** CPU and disk turn yellow at 75% and red at 90%. Memory follows **memory pressure** instead, like Activity Monitor, because macOS keeps RAM full on purpose. Icons follow light and dark mode.
 - **Memory pressure and swap** shown in the menu, plus a shortcut to **Storage Settings** when the disk fills up.
 - **Top 8 apps by memory and top 5 by CPU**, with the same numbers as Activity Monitor.
@@ -90,14 +90,12 @@ The source code is all here, and every release is built from it by [GitHub Actio
 
 ### Uninstall
 
-Choose **Quit** in the menu, then run:
+Turn off **Open at Login** if you turned it on, choose **Quit** in the menu, then run:
 
 ```sh
 rm -rf /Applications/SystemMonitor.app
 defaults delete com.xfelipealves.systemmonitor 2>/dev/null
 ```
-
-If you turned on Open at Login, turn it off before deleting the app.
 
 ## How it works
 
@@ -124,7 +122,7 @@ flowchart LR
 | Disk | Startup volume, purgeable space counted as free | Finder → Get Info |
 | Per app | `proc_pid_rusage`: `ri_phys_footprint` and CPU time | Activity Monitor → Memory and % CPU |
 
-**Grouping rule:** a process belongs to the outermost `.app` bundle in its path, so Chrome's helpers count as Chrome. An XPC service, such as a WebKit web page, belongs to the app responsible for it. Everything else is grouped by binary name.
+**Grouping rule:** a process belongs to the outermost `.app` bundle in its path, so Chrome's helpers count as Chrome. An XPC service, such as a WebKit web page, belongs to the app responsible for it. Everything else is grouped by binary name, including Python, which macOS runs inside a hidden `Python.app`.
 
 ## Project layout
 
@@ -176,6 +174,7 @@ GitHub Actions runs the tests, builds the universal app and publishes the releas
 ## Limitations
 
 - Only your own processes are listed. Reading other users' and system (root) processes requires admin privileges.
+- Processes that start and finish between two refreshes are not listed, so during a big build the list can add up to less than the menu bar shows.
 - Quitting a group affects all its processes. For example, quitting `node` ends every running `node` process.
 - On a crowded menu bar, the notch may hide the indicator.
 
