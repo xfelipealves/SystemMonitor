@@ -10,6 +10,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Python and the tools in `/usr/local` (Homebrew on Intel, Node.js installer) now count as command-line tools, so they also show the app they were started from, like `Python · Terminal`.
 - A folder with a name that ends in `.app`, like a website project, is no longer shown as an app.
 - Tools with a binary named after its version show their own name instead of a number like `2.1.3`.
+- A process that started since the last refresh shows its CPU right away instead of 0%.
 
 ### Changed
 - App names are looked up once instead of on every refresh. The process list takes about 4.5 ms instead of 18 ms, on an M2 with about 500 processes.

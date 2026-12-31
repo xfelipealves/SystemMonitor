@@ -53,7 +53,9 @@ final class ProcessSampler {
             let cpuTime = nanoseconds(usage.ri_user_time + usage.ri_system_time)
             cpuTimes[pid] = cpuTime
             var cpuPercent = 0.0
-            if let previous = previousCPUTime[pid], elapsedNanos > 0, cpuTime >= previous {
+            // All the CPU time of a process that started after the last sample belongs to this interval.
+            let isNew = usage.ri_proc_start_abstime > previousSampleTime
+            if let previous = isNew ? 0 : previousCPUTime[pid], elapsedNanos > 0, cpuTime >= previous {
                 cpuPercent = Double(cpuTime - previous) / elapsedNanos * 100
             }
 

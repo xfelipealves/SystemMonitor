@@ -176,6 +176,7 @@ GitHub Actions runs the tests, builds the universal app and publishes the releas
 ## Limitations
 
 - Only your own processes are listed. Reading other users' and system (root) processes requires admin privileges.
+- Processes that start and finish between two refreshes are not listed, so during a big build the list can add up to less than the menu bar shows.
 - Quitting a group affects all its processes. For example, quitting `node` ends every running `node` process.
 - On a crowded menu bar, the notch may hide the indicator.
 

@@ -19,6 +19,22 @@ final class SamplingTests: XCTestCase {
         XCTAssertEqual(ResourceUsage(usedBytes: 10, totalBytes: 0).percent, 0)
     }
 
+    func testProcessStartedSinceTheLastSampleShowsItsCPU() throws {
+        let sampler = ProcessSampler()
+        sampler.sample()
+
+        let busy = Process()
+        busy.executableURL = URL(fileURLWithPath: "/usr/bin/yes")
+        busy.standardOutput = FileHandle.nullDevice
+        try busy.run()
+        defer { busy.terminate() }
+        Thread.sleep(forTimeInterval: 0.5)
+
+        sampler.sample()
+        let group = try XCTUnwrap(sampler.groups.first { $0.pids.contains(busy.processIdentifier) })
+        XCTAssertGreaterThan(group.cpuPercent, 0)
+    }
+
     func testSamplerFindsProcessesSortedByMemory() {
         let sampler = ProcessSampler()
         sampler.sample()

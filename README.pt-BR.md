@@ -176,6 +176,7 @@ O GitHub Actions roda os testes, compila o app universal e publica a versão, us
 ## Limitações
 
 - Só aparecem os seus processos. Ler os de outros usuários e os do sistema (root) exige privilégios de administrador.
+- Processos que começam e terminam entre duas atualizações não aparecem. Por isso, numa compilação grande, a soma da lista pode ser menor que o número da barra.
 - Encerrar um grupo afeta todos os processos dele. Por exemplo, encerrar `node` fecha todos os processos `node` abertos.
 - Se a barra de menus estiver cheia, o notch pode esconder o indicador.
 
