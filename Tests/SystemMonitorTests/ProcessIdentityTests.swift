@@ -46,6 +46,14 @@ final class ProcessIdentityTests: XCTestCase {
         XCTAssertEqual(identity.kind, .commandLine)
     }
 
+    func testToolNamedAfterItsVersionGetsTheNameOfItsFolder() {
+        let identity = ProcessIdentity.classify(path: "/Users/me/.local/share/foo/versions/2.1.3", processName: "2.1.3",
+                                                responsiblePath: nil)
+        XCTAssertEqual(identity, ProcessIdentity(key: "proc:foo", name: "foo", kind: .commandLine))
+        XCTAssertEqual(ProcessIdentity.classify(path: "/opt/homebrew/bin/python3.13", processName: "python3.13",
+                                                responsiblePath: nil).name, "python3.13")
+    }
+
     func testToolsInUsrLocalAreNotSystemProcesses() {
         for path in ["/usr/local/bin/node", "/usr/local/Cellar/node/24.2.0/bin/node"] {
             let identity = ProcessIdentity.classify(path: path, processName: "node", responsiblePath: nil)

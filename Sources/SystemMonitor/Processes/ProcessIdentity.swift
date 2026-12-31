@@ -29,10 +29,21 @@ struct ProcessIdentity: Equatable {
             return ProcessIdentity(key: bundlePath, name: appName(bundlePath), kind: .app(bundlePath: bundlePath))
         }
 
-        let binaryName = path.isEmpty ? processName : (path as NSString).lastPathComponent
+        let binaryName = path.isEmpty ? processName : toolName(in: path)
         let name = binaryName == "com.apple.WebKit.WebContent" ? L10n.webPages : binaryName
         let isSystem = path.isEmpty || (systemPrefixes.contains { path.hasPrefix($0) } && !path.hasPrefix(userToolsPrefix))
         return ProcessIdentity(key: "proc:" + binaryName, name: name, kind: isSystem ? .system : .commandLine)
+    }
+
+    /// The binary's name. Some installers name it after the version, so ".../foo/versions/2.1.3" → "foo".
+    private static func toolName(in path: String) -> String {
+        let fileName = (path as NSString).lastPathComponent
+        guard isVersion(fileName) else { return fileName }
+        return (path as NSString).pathComponents.last { $0 != "/" && $0 != "versions" && !isVersion($0) } ?? fileName
+    }
+
+    private static func isVersion(_ name: String) -> Bool {
+        name.contains(".") && name.allSatisfy { $0 == "." || $0.isNumber }
     }
 
     /// "/Applications/Foo.app/Contents/MacOS/Foo" → "/Applications/Foo.app" (outermost bundle).

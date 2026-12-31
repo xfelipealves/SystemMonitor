@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The app no longer crashes when a Mac stays awake for weeks. The kernel's CPU counters have 32 bits and restart from zero, after about 50 days on a 10-core Mac that is mostly idle.
 - Python and the tools in `/usr/local` (Homebrew on Intel, Node.js installer) now count as command-line tools, so they also show the app they were started from, like `Python · Terminal`.
 - A folder with a name that ends in `.app`, like a website project, is no longer shown as an app.
+- Tools with a binary named after its version show their own name instead of a number like `2.1.3`.
 
 ### Changed
 - App names are looked up once instead of on every refresh. The process list takes about 4.5 ms instead of 18 ms, on an M2 with about 500 processes.
