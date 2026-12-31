@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-31
+
 ### Fixed
 - The app no longer crashes when a Mac stays awake for weeks. The kernel's CPU counters have 32 bits and restart from zero, after about 50 days on a 10-core Mac that is mostly idle.
 - Python and the tools in `/usr/local` (Homebrew on Intel, Node.js installer) now count as command-line tools, so they also show the app they were started from, like `Python · Terminal`.
@@ -56,7 +58,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Top 8 apps by memory and top 5 by CPU, with force quit.
 - Open at Login.
 
-[Unreleased]: https://github.com/xfelipealves/SystemMonitor/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/xfelipealves/SystemMonitor/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/xfelipealves/SystemMonitor/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/xfelipealves/SystemMonitor/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/xfelipealves/SystemMonitor/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/xfelipealves/SystemMonitor/releases/tag/v1.0.0
